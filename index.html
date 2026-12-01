@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="pageTitle">Análise de Scrap + Scrap 1500 — BR02</title>
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23e0313f'/%3E%3Cpath d='M9 21l5-6 4 3 5-7' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-theme="light">
+
+<header class="single-nav">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-text">Scrap <b>BR02</b></span>
+  </div>
+  <nav class="tabs" aria-label="Seções do painel">
+    <button type="button" id="btnMainView" class="active" data-i18n="navAnalysis">Análise de Scrap</button>
+    <button type="button" id="btnHistoryView" data-i18n="navHistory">Histórico</button>
+    <button type="button" id="btn1500View">Scrap 1500</button>
+  </nav>
+  <div class="nav-tools">
+    <select id="pageLanguage" aria-label="Idioma do painel" data-i18n-aria-label="languageLabel" title="Idioma do painel" data-i18n-title="languageLabel">
+      <option value="pt-BR" lang="pt-BR">Português (Brasil)</option>
+      <option value="en-US" lang="en">English</option>
+    </select>
+    <button type="button" id="btnTheme" title="Alternar entre fundo branco e preto" aria-label="Alternar entre tema branco e preto" aria-pressed="false"><span class="theme-track"><span class="theme-knob"></span></span><span class="theme-label">Tema preto</span></button>
+  </div>
+</header>
+
+
+<!-- ===================== ANÁLISE DE SCRAP ===================== -->
+<main id="mainView" class="panel-view active">
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <div class="hero-tag" data-i18n="mainTag">Centro BR02 · Depósito 7000 · Controle de Scrap</div>
+      <h1 data-i18n-html="analysisHeading">Análise de <span>Scrap</span></h1>
+      <p data-i18n="mainIntro">Consolidação da movimentação de refugo por modelo de chassi, posto e motivo de defeito, cruzada com o saldo de estoque do depósito 7000, para apoio à decisão dos gestores de produção e qualidade.</p>
+    </div>
+    <div class="hero-period" aria-label="Atualizar dados do Google Sheets" data-i18n-aria-label="syncAction">
+      <span class="live-dot" aria-hidden="true"></span>
+      <span class="num mono" data-i18n="loadingMain">CARREGANDO BASE...</span>
+      <span class="lbl" data-i18n="periodSource">período automático pela coluna DATA SCRAP</span>
+      <span class="date-status" role="status"></span>
+    </div>
+  </div>
+
+  <div class="filter-header" aria-label="Filtros do painel" data-i18n-aria-label="filterAriaLabel">
+    <div class="filter-group">
+      <label for="filterMonth" data-i18n="month">Mês</label>
+      <select id="filterMonth">
+        <option value="all" data-i18n="allMonths">Todos os meses</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="filterModel" data-i18n="model">Modelo</label>
+      <select id="filterModel">
+        <option value="all" data-i18n="allModels">Todos os modelos</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="filterPartNumber">Part Number</label>
+      <input id="filterPartNumber" type="text" list="partNumberSuggestions" placeholder="Digite o Part Number" data-i18n-placeholder="partNumberPlaceholder" autocomplete="off">
+      <datalist id="partNumberSuggestions"></datalist>
+    </div>
+    <button class="filter-reset" id="filterReset" type="button" data-i18n="clearFilters">Limpar filtros</button>
+    <div class="filter-status" id="filterStatus" data-i18n="allScrap">Exibindo toda a base de scrap</div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi accent-red">
+      <div class="lbl" data-i18n="totalScrap">Scrap total no período</div>
+      <div class="num">—</div>
+      <div class="sub" data-i18n="loadingData">Carregando dados...</div>
+    </div>
+    <div class="kpi accent-red">
+      <div class="lbl" data-i18n="classAKpiTitle">Scrap Classificação A (crítico)</div>
+      <div class="num">—</div>
+      <div class="sub" data-i18n="loadingData">Carregando dados...</div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- VALOR MENSAL — LARGURA TOTAL -->
+  <section>
+    <div class="sec-head">
+      <h2 data-i18n="monthlyValueHeading">Valor de scrap por mês</h2>
+      <div class="desc" data-i18n="monthlyIntro">Percentual de scrap e valor mensal em reais.</div>
+    </div>
+    <div class="card card-feature">
+      <div class="card-head">
+        <div>
+          <div class="cap" data-i18n="monthlyValueCaption">Valor total (R$) · passe o mouse sobre o mês para ver o valor exato</div>
+          <div class="monthly-source" id="monthlyValueNote" data-i18n="monthlyLoading">Aguardando lançamentos da aba Controle Scrap</div>
+        </div>
+      </div>
+      <div class="card-canvas xl"><canvas id="chartTrendValue" role="img" aria-label="Valor de scrap por mês" data-i18n-aria-label="monthlyValueHeading"></canvas></div>
+    </div>
+  </section>
+
+  <!-- MODELO + PROJETO -->
+  <section>
+    <div class="sec-head">
+      <h2 data-i18n="chassisProjectHeading">Scrap por modelo de chassi e projeto</h2>
+      <div class="desc" data-i18n="chassisProjectIntro">Distribuição do valor perdido por modelo e projeto.</div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3 data-i18n="valueByModel">Valor de scrap por modelo</h3>
+        <div class="cap" data-i18n="barValueCaption">Passe o mouse para ver o valor exato em R$</div>
+        <div class="card-canvas"><canvas id="chartModelo" role="img" aria-label="Valor de scrap por modelo" data-i18n-aria-label="valueByModel"></canvas></div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="valueByProject">Valor de scrap por projeto</h3>
+        <div class="cap" data-i18n="barValueCaption">Passe o mouse para ver o valor exato em R$</div>
+        <div class="card-canvas"><canvas id="chartProjeto" role="img" aria-label="Valor de scrap por projeto" data-i18n-aria-label="valueByProject"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MOTIVOS + CLASSIFICAÇÃO + RANKING POSTOS -->
+  <section>
+    <div class="sec-head">
+      <h2 data-i18n="defectsHeading">Motivos de defeito e ranking de postos</h2>
+      <div class="desc" data-i18n="defectsIntro">Valor de scrap por motivo de defeito e posto.</div>
+    </div>
+    <div class="grid-2">
+      <div class="left-stack">
+        <div class="card">
+          <h3 data-i18n="topDefects">Maiores motivos de defeito</h3>
+          <div class="cap" data-i18n="barValueCaption">Passe o mouse para ver o valor exato em R$</div>
+          <div class="card-canvas tall"><canvas id="chartMotivo" role="img" aria-label="Maiores motivos de defeito" data-i18n-aria-label="topDefects"></canvas></div>
+        </div>
+        <div class="card">
+          <h3 data-i18n="classHeading">Distribuição por classificação</h3>
+          <div class="cap" data-i18n="classCaption">A = crítico · B = intermediário · C = leve/recorrente</div>
+          <div class="card-canvas"><canvas id="chartClass" role="img" aria-label="Distribuição por classificação" data-i18n-aria-label="classHeading"></canvas></div>
+          <div class="legend"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="stationHeading">Ranking de postos por valor de scrap</h3>
+        <div class="cap" data-i18n="stationCaption">Maior valor total de scrap primeiro (R$)</div>
+        <ul class="rank-list top1" id="rankPostos"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOP ITENS -->
+  <section>
+    <div class="sec-head">
+      <h2 data-i18n="itemsHeading">Itens com maior valor refugado</h2>
+      <div class="desc" data-i18n="itemsIntro">10 códigos que mais pesaram no valor total de scrap do período.</div>
+    </div>
+    <div class="card table-card">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th data-i18n="code">Código</th><th data-i18n="description">Descrição</th><th class="num-cell" data-i18n="quantityShort">Qtd</th><th class="num-cell" data-i18n="valueBrl">Valor (R$)</th></tr>
+          </thead>
+          <tbody id="tblItens"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLANO DE AÇÃO -->
+  <section>
+    <div class="sec-head">
+      <h2 data-i18n="actionHeading">Plano de ação — postos críticos</h2>
+      <div class="desc" data-i18n="actionIntro">Ações priorizadas para os 6 postos que mais geram valor de scrap.</div>
+    </div>
+    <div class="action-grid" id="actionGrid"></div>
+  </section>
+
+</div>
+</main>
+
+
+<!-- ===================== HISTÓRICO ===================== -->
+<main id="viewHistory" class="panel-view">
+  <div class="hero hero-compact">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="hero-tag" data-i18n="historyTag">Centro BR02 · Depósito 7000 · Todos os meses</div>
+        <h1 data-i18n-html="historyHeading">Histórico de <span>Scrap</span></h1>
+        <p data-i18n="historyIntro">Todos os meses da base, do mais recente ao mais antigo, com valor, percentual sobre a produção e variação mês a mês.</p>
+      </div>
+    </div>
+    <div class="kpi-row kpi-row-4">
+      <div class="kpi accent-red">
+        <div class="lbl" data-i18n="historyTotal">Scrap acumulado</div>
+        <div class="num" id="histTotal">—</div>
+        <div class="sub" id="histTotalSub"></div>
+      </div>
+      <div class="kpi accent-blue">
+        <div class="lbl" data-i18n="historyAvg">Média mensal</div>
+        <div class="num" id="histAvg">—</div>
+        <div class="sub" data-i18n="historyAvgHelp">valor acumulado ÷ meses</div>
+      </div>
+      <div class="kpi accent-orange">
+        <div class="lbl" data-i18n="historyWorst">Mês com maior valor</div>
+        <div class="num" id="histWorst">—</div>
+        <div class="sub" id="histWorstSub"></div>
+      </div>
+      <div class="kpi accent-cyan">
+        <div class="lbl" data-i18n="historyAvgPct">% médio sobre a produção</div>
+        <div class="num" id="histPct">—</div>
+        <div class="sub" data-i18n="historyPctHelp">scrap ÷ produção dos meses com valor de produção</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section>
+      <div class="sec-head">
+        <h2 data-i18n="monthlyPercentHeading">Percentual de scrap por mês</h2>
+        <div class="desc" data-i18n="historyPctChartIntro">Percentual de scrap sobre a produção, mês a mês.</div>
+      </div>
+      <div class="card card-feature">
+        <div class="card-head">
+          <div>
+            <div class="cap" data-i18n="monthlyPercentCaption">Valor do scrap ÷ valor total da produção do mês</div>
+            <div class="monthly-source" id="monthlyProductionNote" data-i18n="monthlyProductionSource">Produção da aba Percentual Mensal de Scrap</div>
+          </div>
+        </div>
+        <div class="card-canvas tall"><canvas id="chartTrend" role="img" aria-label="Percentual de scrap por mês" data-i18n-aria-label="monthlyPercentHeading"></canvas></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <h2 data-i18n="historyTableHeading">Todos os meses</h2>
+        <div class="sec-actions">
+          <div class="desc" data-i18n="historyTableIntro">Base completa, sem os filtros da Análise de Scrap.</div>
+          <button type="button" class="btn-ghost" id="historyExport"><span aria-hidden="true">↓</span> <span data-i18n="historyExport">Exportar CSV</span></button>
+        </div>
+      </div>
+      <div class="card table-card">
+        <div class="table-scroll">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th data-i18n="historyMonth">Mês</th>
+                <th class="num-cell" data-i18n="historyEntries">Lançamentos</th>
+                <th class="num-cell" data-i18n="historyQty">Qtd</th>
+                <th class="num-cell" data-i18n="valueBrl">Valor (R$)</th>
+                <th class="num-cell" data-i18n="historyProduction">Produção (R$)</th>
+                <th class="num-cell" data-i18n="historyPct">% scrap</th>
+                <th class="num-cell" data-i18n="historyChange">vs mês anterior</th>
+                <th class="num-cell" data-i18n="historyClassA">Classe A (R$)</th>
+                <th data-i18n="historyTopStation">Posto líder</th>
+                <th data-i18n="historyTopReason">Motivo principal</th>
+              </tr>
+            </thead>
+            <tbody id="historyTable">
+              <tr><td colspan="10" class="empty-cell" data-i18n="loadingData">Carregando dados...</td></tr>
+            </tbody>
+            <tfoot id="historyTotal"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+
+<!-- ===================== SCRAP 1500 ===================== -->
+<main id="view1500" class="panel-view">
+  <div class="scrap1500-hero">
+    <div class="scrap1500-hero-inner">
+      <div class="tag" data-i18n="stockTag">Centro BR02 · Depósito 1500 · Google Sheets</div>
+      <h1>Scrap <span>1500</span></h1>
+      <p data-i18n-html="stockIntro">Resumo automático da aba <b>saldo 1500</b>, com valor total, quantidade total, quantidade de códigos e materiais de maior valor.</p>
+
+      <div class="scrap1500-kpis">
+        <div class="scrap1500-kpi">
+          <div class="lbl" data-i18n="stockValue">Valor total · saldo 1500</div>
+          <div class="num" id="saldo1500ValorTotal">R$ 0,00</div>
+          <div class="sub" data-i18n="stockValueHelp">soma da coluna Val.utiliz.livre</div>
+        </div>
+        <div class="scrap1500-kpi">
+          <div class="lbl" data-i18n="stockQuantity">Quantidade total · saldo 1500</div>
+          <div class="num" id="saldo1500QtdTotal">0</div>
+          <div class="sub" data-i18n="stockQuantityHelp">soma da coluna Utilização livre</div>
+        </div>
+        <div class="scrap1500-kpi">
+          <div class="lbl" data-i18n="stockCodes">Quantidade de códigos · saldo 1500</div>
+          <div class="num" id="saldo1500Codigos">0</div>
+          <div class="sub" data-i18n="stockCodesHelp">materiais/códigos únicos</div>
+        </div>
+      </div>
+
+      <div class="scrap1500-status" id="saldo1500Status" data-i18n="stockLoading">Carregando a aba saldo 1500...</div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section>
+      <div class="sec-head">
+        <h2 data-i18n="stockItemsHeading">Peças com maior valor</h2>
+        <div class="desc" data-i18n="stockItemsIntro">Materiais da aba saldo 1500 ordenados do maior para o menor valor.</div>
+      </div>
+      <div class="card table-card">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Material</th>
+                <th data-i18n="description">Descrição</th>
+                <th class="num-cell" data-i18n="stockUnrestrictedQty">Qtd. livre</th>
+                <th class="num-cell" data-i18n="valueBrl">Valor (R$)</th>
+              </tr>
+            </thead>
+            <tbody id="saldo1500Tabela">
+              <tr><td colspan="4" class="empty-cell" data-i18n="loadingData">Carregando dados...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer id="scrapFooter" title="Clique para carregar a planilha SCRAP atualizada" data-i18n-title="footerTitle" data-i18n="footer">Painel gerado a partir da planilha SCRAP · gráfico mensal conectado à aba percentual · Centro BR02</footer>
+
+<script src="js/vendor/chart.umd.min.js"></script>
+<script src="js/vendor/chartjs-plugin-datalabels.min.js"></script>
+<script src="js/vendor/xlsx.full.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
